@@ -8,18 +8,35 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: 134.122.82.20
-          username: kdiffin
-          key: ${{ secrets.DO_SSH_KEY }}
-          passphrase: ${{ secrets.DO_SSH_KEY_PASSPHRASE }}
+      - uses: actions/checkout@v4
 
-          script: |
-            cd ~/portfolio
-            git pull
-            npm run css:build
-            sqlc generate
-            go build -o portfolio ./cmd/web
-            sudo systemctl restart portfolio
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build CSS and static binary
+        run: |
+          npm ci
+          npm run css:build
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o portfolio ./cmd/web
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf "%s\n" "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.VM_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy binary and ui/ to OCI
+        run: |
+          scp portfolio "ubuntu@${{ secrets.VM_HOST }}:/srv/portfolio/portfolio.new"
+          tar -cf - ui | ssh "ubuntu@${{ secrets.VM_HOST }}" "tar -C /srv/portfolio -xf -"
+          ssh "ubuntu@${{ secrets.VM_HOST }}" "
+            chmod +x /srv/portfolio/portfolio.new
+            mv /srv/portfolio/portfolio.new /srv/portfolio/portfolio
+            cd /srv/stack && docker compose restart portfolio
+          "
