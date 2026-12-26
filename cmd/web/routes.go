@@ -36,6 +36,7 @@ func (app *application) routes() http.Handler {
 	mux.HandleFunc("GET /micro/archive/{year}", app.sectionArchiveYear("micro", "archive_year.tmpl"))
 
 	mux.HandleFunc("POST /theme", app.setTheme)
+	mux.HandleFunc("POST /react", app.react)
 
 	mux.HandleFunc("GET /atom.xml", app.atom)
 	mux.HandleFunc("GET /sitemap.xml", app.sitemap)

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -40,6 +41,15 @@ func (app *application) sectionShow(section, page string) http.HandlerFunc {
 		if err != nil {
 			app.notFound(w)
 			return
+		}
+
+		if section == "writing" || section == "books" {
+			stats, err := app.store.RecordView(r.URL.Path)
+			if err != nil {
+				app.logger.Error("error recording page view", slog.String("path", r.URL.Path), slog.Any("error", err))
+			} else {
+				showData.Stats = stats
+			}
 		}
 
 		data := app.NewPageTemplateData(r)
@@ -173,6 +183,39 @@ func (app *application) setTheme(w http.ResponseWriter, r *http.Request) {
 		back = "/"
 	}
 	http.Redirect(w, r, back, http.StatusSeeOther)
+}
+
+func (app *application) react(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	path := r.PostForm.Get("path")
+	if !strings.HasPrefix(path, "/writing/") && !strings.HasPrefix(path, "/books/") {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	prev := r.PostForm.Get("prev")
+	kind := r.PostForm.Get("kind")
+	if (prev != "" && prev != "like" && prev != "dislike") ||
+		(kind != "" && kind != "like" && kind != "dislike") {
+		app.clientError(w, http.StatusBadRequest)
+		return
+	}
+
+	likes, dislikes, err := app.store.UpdateReaction(path, prev, kind)
+	if err != nil {
+		app.serverError(w, err)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]int64{
+		"likes":    likes,
+		"dislikes": dislikes,
+	})
 }
 
 func (app *application) atom(w http.ResponseWriter, r *http.Request) {

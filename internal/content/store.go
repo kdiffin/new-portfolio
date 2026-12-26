@@ -168,6 +168,54 @@ func (s *Store) CommentExists(section, slug string, id int64) bool {
 	return false
 }
 
+func (s *Store) RecordView(path string) (models.PageStats, error) {
+	if s.queries == nil {
+		return models.PageStats{}, errors.New("stats datastore unavailable")
+	}
+
+	row, err := s.queries.RecordPageView(context.Background(), path)
+	if err != nil {
+		return models.PageStats{}, err
+	}
+
+	return models.PageStats{
+		Views:    row.Views,
+		Likes:    row.Likes,
+		Dislikes: row.Dislikes,
+	}, nil
+}
+
+func (s *Store) UpdateReaction(path, prev, kind string) (int64, int64, error) {
+	if s.queries == nil {
+		return 0, 0, errors.New("stats datastore unavailable")
+	}
+
+	var likeDelta, dislikeDelta int64
+	switch prev {
+	case "like":
+		likeDelta--
+	case "dislike":
+		dislikeDelta--
+	}
+	switch kind {
+	case "like":
+		likeDelta++
+	case "dislike":
+		dislikeDelta++
+	}
+
+	row, err := s.queries.UpdatePageReaction(context.Background(), db.UpdatePageReactionParams{
+		Path:         path,
+		LikeDelta:    likeDelta,
+		DislikeDelta: dislikeDelta,
+	})
+	if err != nil {
+		return 0, 0, err
+	}
+
+	return row.Likes, row.Dislikes, nil
+}
+
 func (s *Store) Sections() []models.SectionLink {
 	return []models.SectionLink{
 		{Label: "Writing", Href: "/writing"},

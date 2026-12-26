@@ -1,7 +1,9 @@
-# Chapter 31. Monitoring
+The rest of the chapters will be added as I progress further through this book, I started reading this book on and off from February 2026.
+
+## Chapter 31. Monitoring.
 Monitoring is the act of observing a system to check its health, status, or behaviour.
 
-## Chapter 31.4. Alerts.
+### Chapter 31.4. Alerts.
 - an alert has to be actionable and tied to something with real system impact (SLO in the book's example)
 - Recall is the percentage of significant events that triggered an alert (E_a/E)
 - Precision is the ratio of significant events over all alerts (E_s/A)
@@ -9,7 +11,7 @@ Monitoring is the act of observing a system to check its health, status, or beha
   - this is the rate of exhaustion of the error budget. It can be used for alerting somebody on call if it is draining at too high of a rate.
 - When an alert triggers, it should link to a runbook and a list of actions that the engineer should take (if possible).
 
-## Chapter 31.5. Dashboards.
+### Chapter 31.5. Dashboards.
 > Good dashboards don't happen by coincidence.
 
 - Every dashboard should be made with the user in mind, based on what they want to see and at which level of detail.
@@ -35,7 +37,9 @@ Monitoring is the act of observing a system to check its health, status, or beha
 
 ![Time-series chart of server requests with a vertical dashed annotation marking an event](/static/img/uds-dashboard-deployment-marker.png)
 
-## Chapter 31.6. On call.
+*Grafana vertical annotation marker. Source: Grafana Labs / [Annotate visualizations | Grafana Cloud documentation](https://grafana.com/docs/grafana-cloud/learn-and-build/visualizations/dashboards/build-dashboards/annotate-visualizations/).*
+
+### Chapter 31.6. On call.
 - Make the developers be responsible for the resiliency and operability of a system. It is better for the developer himself to be on call as they know the intricacies of the system.
 - All communication regarding the steps taken to resolve an incident should be done in an org wide chat which can be seen by other engineers.
 - The first step is always mitigation. Only after that do you resolve the root cause.

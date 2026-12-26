@@ -6,3 +6,10 @@ CREATE TABLE IF NOT EXISTS comments (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     parent_id INTEGER REFERENCES comments(id)  -- NULL = top-level comment
 );
+
+CREATE TABLE IF NOT EXISTS page_stats (
+    path TEXT PRIMARY KEY,
+    views INTEGER NOT NULL DEFAULT 0,
+    likes INTEGER NOT NULL DEFAULT 0,
+    dislikes INTEGER NOT NULL DEFAULT 0
+);

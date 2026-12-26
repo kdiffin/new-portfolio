@@ -6,12 +6,19 @@ import (
 	"time"
 )
 
+type TOCItem struct {
+	Level int
+	Title string
+	ID    string
+}
+
 // Non-page models
 type Entry struct {
 	Slug        string
 	Title       string
 	Summary     string
 	BodyHTML    template.HTML
+	TOC         []TOCItem
 	Section     string
 	PublishedAt time.Time
 	ReadTime    int
@@ -60,10 +67,17 @@ type ListPageData struct {
 	Entries []*Entry
 }
 
+type PageStats struct {
+	Views    int64
+	Likes    int64
+	Dislikes int64
+}
+
 type ShowPageData struct {
 	Section string
 	Slug    string
 	Entry   *Entry
+	Stats   PageStats
 	// this is for books rn only but its basically additional data besides show page specific stuff
 	Data any
 }

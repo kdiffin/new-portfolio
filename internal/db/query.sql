@@ -34,3 +34,17 @@ DELETE FROM comments WHERE id = ?;
 
 -- name: UpdateComment :exec
 UPDATE comments SET content = ? WHERE id = ?;
+
+-- name: RecordPageView :one
+INSERT INTO page_stats (path, views, likes, dislikes)
+VALUES (?, 1, 0, 0)
+ON CONFLICT(path) DO UPDATE SET views = views + 1
+RETURNING views, likes, dislikes;
+
+-- name: UpdatePageReaction :one
+INSERT INTO page_stats (path, views, likes, dislikes)
+VALUES (?, 0, MAX(0, CAST(sqlc.arg(like_delta) AS INTEGER)), MAX(0, CAST(sqlc.arg(dislike_delta) AS INTEGER)))
+ON CONFLICT(path) DO UPDATE SET
+    likes = MAX(0, likes + CAST(sqlc.arg(like_delta) AS INTEGER)),
+    dislikes = MAX(0, dislikes + CAST(sqlc.arg(dislike_delta) AS INTEGER))
+RETURNING likes, dislikes;

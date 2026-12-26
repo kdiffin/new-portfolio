@@ -12,6 +12,7 @@ import (
 	"new-portfolio/internal/models"
 
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/parser"
 )
 
 func sortEntries(entries []*models.Entry) {
@@ -27,7 +28,7 @@ func sortBooks(books []models.BookReview) {
 }
 
 func newEntry(section, slug, title, summary string, publishedAt time.Time, tags []string) *models.Entry {
-	body, readTime, err := mdFileToHtml(filepath.Join("./ui/mds/", section, slug+".md"))
+	body, readTime, toc, err := mdFileToHtml(filepath.Join("./ui/mds/", section, slug+".md"))
 	if err != nil {
 		panic(err)
 	}
@@ -37,6 +38,7 @@ func newEntry(section, slug, title, summary string, publishedAt time.Time, tags 
 		Title:       title,
 		Summary:     summary,
 		BodyHTML:    body,
+		TOC:         toc,
 		Section:     section,
 		PublishedAt: publishedAt,
 		ReadTime:    readTime,
@@ -46,7 +48,7 @@ func newEntry(section, slug, title, summary string, publishedAt time.Time, tags 
 }
 
 func newBookReview(title, slug, author, finishedAt string, rating int) models.BookReview {
-	body, readTime, err := mdFileToHtml(filepath.Join("./ui/mds/", "books", slug+".md"))
+	body, readTime, toc, err := mdFileToHtml(filepath.Join("./ui/mds/", "books", slug+".md"))
 	if err != nil {
 		panic(err)
 	}
@@ -65,6 +67,7 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 			Title:       title,
 			Summary:     "",
 			BodyHTML:    body,
+			TOC:         toc,
 			Section:     "books",
 			PublishedAt: t,
 			ReadTime:    readTime,
@@ -76,22 +79,80 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 	}
 }
 
-func mdFileToHtml(pathToMd string) (template.HTML, int, error) {
+var mdParser = goldmark.New(goldmark.WithParserOptions(parser.WithAutoHeadingID()))
+
+func mdFileToHtml(pathToMd string) (template.HTML, int, []models.TOCItem, error) {
 	mdFile, err := os.ReadFile(pathToMd)
 	if err != nil {
-		return "", 0, err
+		return "", 0, nil, err
 	}
 
 	var buf bytes.Buffer
-	if err := goldmark.Convert(mdFile, &buf); err != nil {
-		return "", 0, err
+	if err := mdParser.Convert(mdFile, &buf); err != nil {
+		return "", 0, nil, err
 	}
 
-	words := len(strings.Fields(string(mdFile)))
+	raw := string(mdFile)
+	words := len(strings.Fields(raw))
 	readTime := (words + 199) / 200
 	if readTime < 1 {
 		readTime = 1
 	}
 
-	return template.HTML(buf.Bytes()), readTime, nil
+	return template.HTML(buf.Bytes()), readTime, extractTOC(raw), nil
+}
+
+// extractTOC pulls markdown headings (# through ####) in order.
+func extractTOC(md string) []models.TOCItem {
+	var items []models.TOCItem
+	inCode := false
+
+	for _, line := range strings.Split(md, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "```") {
+			inCode = !inCode
+			continue
+		}
+		if inCode || !strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+
+		level := 0
+		for level < len(trimmed) && trimmed[level] == '#' {
+			level++
+		}
+		if level == 0 || level > 4 || level >= len(trimmed) || trimmed[level] != ' ' {
+			continue
+		}
+
+		title := strings.TrimSpace(trimmed[level:])
+		if title == "" {
+			continue
+		}
+		items = append(items, models.TOCItem{
+			Level: level,
+			Title: title,
+			ID:    headingSlug(title),
+		})
+	}
+	return items
+}
+
+// headingSlug matches goldmark's AutoHeadingID format.
+func headingSlug(s string) string {
+	var b strings.Builder
+	lastDash := false
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'):
+			b.WriteRune(r)
+			lastDash = false
+		case r == ' ' || r == '-' || r == '_':
+			if b.Len() > 0 && !lastDash {
+				b.WriteByte('-')
+				lastDash = true
+			}
+		}
+	}
+	return strings.TrimRight(b.String(), "-")
 }

@@ -2,32 +2,26 @@
 
 {{define "main"}}
 <article>
-    <div class="mb-[5px] flex items-baseline justify-between gap-3">
-        <div class="text-muted tabular-nums light:text-muted-light">
-            <time datetime="{{.Data.Entry.PublishedAt.Format "2006-01-02"}}">{{.Data.Entry.PublishedAt.Format "2006-01-02"}}</time> · {{.Data.Entry.ReadTime}} min read
+    <div class="flex items-center justify-between gap-3 mb-[5px]">
+        <div class="flex items-center flex-wrap gap-x-1.5 text-muted tabular-nums light:text-muted-light">
+            <time datetime="{{.Data.Entry.PublishedAt.Format "2006-01-02"}}">{{.Data.Entry.PublishedAt.Format "2006-01-02"}}</time> · {{.Data.Entry.ReadTime}} min read{{if .Data.Data}}{{if .Data.Data.Author}} · <span class="inline-flex items-center gap-1"><svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a1 1 0 0 0 1-1V3a1 1 0 0 0-1-1H6Zm1 3h10v14H7a1 1 0 0 0-1 .17V4a1 1 0 0 1 1-1Zm1 12h9v2H8a1 1 0 0 1 0-2Z"/></svg>{{.Data.Data.Author}}</span>{{end}}{{if gt .Data.Data.Rating 0}} · <span aria-label="Rating: {{.Data.Data.Rating}} out of 5">{{stars .Data.Data.Rating}}</span>{{end}}{{end}}
         </div>
-        {{if .Data.Data}}
-        <div class="text-muted gap-2 flex items-center light:text-muted-light text-sm font-medium ">
-            {{if gt .Data.Data.Rating 0}}
-            <span aria-label="Rating: {{.Data.Data.Rating}} out of 5">{{stars .Data.Data.Rating}}</span>
-            {{end}}
-            <span>by {{.Data.Data.Author}}</span>
-
-        </div>
-        {{end}}
+        {{template "page_stats" .}}
     </div>
     <h1 class="text-[32px] font-semibold leading-tight tracking-[.004em] mb-2 text-heading light:text-heading-light">{{.Data.Entry.Title}}</h1>
 
     {{if .Data.Data}}
     {{if .Data.Data.CoverImage}}
     <figure class="my-6 text-center">
-        <img src="{{.Data.Data.CoverImage}}" alt="{{.Data.Entry.Title}} book cover" class="mx-auto w-full max-w-[300px] border border-border light:border-border-light">
+        <img src="{{.Data.Data.CoverImage}}" alt="{{.Data.Entry.Title}} book cover" class="w-full max-w-[300px] border border-border light:border-border-light mx-auto">
         {{if .Data.Data.CoverCaption}}
-        <figcaption class="mt-2 text-sm italic text-muted light:text-muted-light">{{.Data.Data.CoverCaption}}</figcaption>
+        <figcaption class="mt-2 text-sm italic text-muted light:text-muted-light text-center">{{.Data.Data.CoverCaption}}</figcaption>
         {{end}}
     </figure>
     {{end}}
     {{end}}
+
+    {{template "toc" .}}
 
     <div class="mt-4 text-base leading-[1.6] text-body light:text-body-light content-body">
         {{.Data.Entry.BodyHTML}}

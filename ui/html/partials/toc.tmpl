@@ -1,0 +1,14 @@
+{{define "toc"}}
+{{if .Data.Entry.TOC}}
+<aside aria-label="Table of contents" class="hidden min-[1200px]:block fixed top-[46px] left-1/2 ml-[400px] w-[200px] border-l border-border light:border-border-light pl-4">
+    <p class="mb-2 text-xs font-medium text-heading light:text-heading-light">Contents</p>
+    <ul class="space-y-1.5 text-sm leading-[1.45]">
+        {{range .Data.Entry.TOC}}
+        <li{{if gt .Level 2}} class="pl-3"{{end}}>
+            <a href="#{{.ID}}" class="block truncate text-muted light:text-muted-light no-underline hover:text-heading light:hover:text-heading-light">{{.Title}}</a>
+        </li>
+        {{end}}
+    </ul>
+</aside>
+{{end}}
+{{end}}
