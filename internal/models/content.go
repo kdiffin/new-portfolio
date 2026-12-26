@@ -14,15 +14,18 @@ type Entry struct {
 	BodyHTML    template.HTML
 	Section     string
 	PublishedAt time.Time
+	ReadTime    int
 	Tags        []string
 	Comments    []db.GetCommentsBySlugRow
 }
 
 type BookReview struct {
 	Entry
-	Author     string
-	FinishedAt time.Time
-	Rating     int
+	Author       string
+	FinishedAt   time.Time
+	Rating       int
+	CoverImage   string
+	CoverCaption string
 }
 
 type SectionLink struct {

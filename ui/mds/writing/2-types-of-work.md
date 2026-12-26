@@ -27,16 +27,6 @@ Saying that might make writing code seem too daunting though, but in reality the
 
 While trying to balance the ergonomics and functionality of our codebase here again we find conflicting philosophies.
 
-Discourse on languages (golang vs javascript), tooling (htmx vs react) and standards (flutter (an engine) vs react native / native (native components)). These problems seem to require *good communication skills* and maybe even managerial skills, beyond just computational know-how. This is notoriously hard to test under an interview circumstance. 
+Discourse on languages (golang vs javascript), tooling (htmx vs react) and standards (flutter (an engine) vs react native / native (native components)). These problems seem to require *good communication skills* and maybe even managerial skills, beyond just computational know-how. These problems are notoriously hard to test under an interview circumstance.
 
-As of late it seems the way we develop these skills are being put under threat. With AI coding being used in most of the projects I see, whether be it hackathons, university mates or when prototyping. It's hard to understand what good architecture truly looks like to a junior nowadays. I feel blessed to have been able to code (if not much) before 2023 and the copilot craze, seeing the downfalls of bad architecture physically (as in literally having to physically type the unnecessary code out). Writing code by hand is a must to experience architectural downfalls. 
-
-You really get to see where concepts such as modularization shine when you're forced to rewrite the same logic twice by hand, or forced to implement a function to a similar use case which could have been generalized. 
-
-## So what now?
-
-Nothing! Go and explore, study data strucures, create a large project, go find a job if you're fortunate enough in this job market. Live happily in the wonderful world which is the world of computation, devoid of any sort of vagueness or imprecision. 
-
-A little bit more usefully though, try to figure out which type of work you like best. Maybe you don't care about your code's structure and best principles, maybe you just want to research the best algorithm, the **latest and fanciest AI model** (which seems to be a trending thing to want to create nowadays!) or maybe you just don't care and you want to build for users. Try out, explore, have a large breadth and get to see where you truly find yourself comfortable. Do not quit on first sign of discomfort though!
-
-Having a "wide" understanding of the field will lead to you being a better programmer and a more valuable employee. You will be able to solve cross-departmental problems and really get to test yourself in fields you might not be fully comfortable with. It is definitely worth it to try, to try to improve and be the best that you could be.
+You really get to see where concepts such as modularization shine when you're forced to rewrite the same logic twice by hand, or forced to implement a function to a similar use case which could have been generalized.

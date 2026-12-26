@@ -3,18 +3,31 @@
 {{define "main"}}
 <article>
     <div class="mb-[5px] flex items-baseline justify-between gap-3">
-        <time class="block text-muted tabular-nums light:text-muted-light" datetime="{{.Data.Entry.PublishedAt.Format "2006-01-02"}}">{{.Data.Entry.PublishedAt.Format "2006-01-02"}}</time>
+        <div class="text-muted tabular-nums light:text-muted-light">
+            <time datetime="{{.Data.Entry.PublishedAt.Format "2006-01-02"}}">{{.Data.Entry.PublishedAt.Format "2006-01-02"}}</time> · {{.Data.Entry.ReadTime}} min read
+        </div>
         {{if .Data.Data}}
         <div class="text-muted gap-2 flex items-center light:text-muted-light text-sm font-medium ">
-            <span aria-label="Rating: {{.Data.Data.Rating}} out of 5">
-                {{if eq .Data.Data.Rating 5}}★★★★★{{else if eq .Data.Data.Rating 4}}★★★★☆{{else if eq .Data.Data.Rating 3}}★★★☆☆{{else if eq .Data.Data.Rating 2}}★★☆☆☆{{else if eq .Data.Data.Rating 1}}★☆☆☆☆{{else}}☆☆☆☆☆{{end}}
-            </span>
+            {{if gt .Data.Data.Rating 0}}
+            <span aria-label="Rating: {{.Data.Data.Rating}} out of 5">{{stars .Data.Data.Rating}}</span>
+            {{end}}
             <span>by {{.Data.Data.Author}}</span>
 
         </div>
         {{end}}
     </div>
     <h1 class="text-[32px] font-semibold leading-tight tracking-[.004em] mb-2 text-heading light:text-heading-light">{{.Data.Entry.Title}}</h1>
+
+    {{if .Data.Data}}
+    {{if .Data.Data.CoverImage}}
+    <figure class="my-6 text-center">
+        <img src="{{.Data.Data.CoverImage}}" alt="{{.Data.Entry.Title}} book cover" class="mx-auto w-full max-w-[300px] border border-border light:border-border-light">
+        {{if .Data.Data.CoverCaption}}
+        <figcaption class="mt-2 text-sm italic text-muted light:text-muted-light">{{.Data.Data.CoverCaption}}</figcaption>
+        {{end}}
+    </figure>
+    {{end}}
+    {{end}}
 
     <div class="mt-4 text-base leading-[1.6] text-body light:text-body-light content-body">
         {{.Data.Entry.BodyHTML}}

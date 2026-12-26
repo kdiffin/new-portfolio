@@ -22,7 +22,12 @@ type Store struct {
 }
 
 func NewStore(queries *db.Queries) *Store {
+	uds := newBookReview("Understanding Distributed Systems", "understanding-distributed-systems", "Roberto Vitillo", "2026-12-26", 0)
+	uds.CoverImage = "/static/img/understanding-distributed-systems-cover.png"
+	uds.CoverCaption = "Understanding Distributed Systems (2nd Edition), Roberto Vitillo, March 2022"
+
 	books := []models.BookReview{
+		uds,
 		newBookReview("A Philosophy of Software Design", "a-philosophy-of-software-design", "John Ousterhout", "2026-03-01", 5),
 		// newBookReview("Apple in China", "a-philosophy-of-software-design", "Patrick McGee", "2026-02-11", 5),
 		// newBookReview("Six Centuries of Type and Printing", "a-philosophy-of-software-design", "Glenn Fleishman", "2026-02-01", 4),

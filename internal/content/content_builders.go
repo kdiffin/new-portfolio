@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"new-portfolio/internal/models"
@@ -26,7 +27,7 @@ func sortBooks(books []models.BookReview) {
 }
 
 func newEntry(section, slug, title, summary string, publishedAt time.Time, tags []string) *models.Entry {
-	body, err := mdFileToHtml(filepath.Join("./ui/mds/", section, slug+".md"))
+	body, readTime, err := mdFileToHtml(filepath.Join("./ui/mds/", section, slug+".md"))
 	if err != nil {
 		panic(err)
 	}
@@ -38,13 +39,14 @@ func newEntry(section, slug, title, summary string, publishedAt time.Time, tags 
 		BodyHTML:    body,
 		Section:     section,
 		PublishedAt: publishedAt,
+		ReadTime:    readTime,
 		Tags:        tags,
 		// Comments: ,
 	}
 }
 
 func newBookReview(title, slug, author, finishedAt string, rating int) models.BookReview {
-	body, err := mdFileToHtml(filepath.Join("./ui/mds/", "books", slug+".md"))
+	body, readTime, err := mdFileToHtml(filepath.Join("./ui/mds/", "books", slug+".md"))
 	if err != nil {
 		panic(err)
 	}
@@ -65,6 +67,7 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 			BodyHTML:    body,
 			Section:     "books",
 			PublishedAt: t,
+			ReadTime:    readTime,
 			Tags:        nil,
 		},
 		Author:     author,
@@ -73,16 +76,22 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 	}
 }
 
-func mdFileToHtml(pathToMd string) (template.HTML, error) {
+func mdFileToHtml(pathToMd string) (template.HTML, int, error) {
 	mdFile, err := os.ReadFile(pathToMd)
 	if err != nil {
-		return "", err
+		return "", 0, err
 	}
 
 	var buf bytes.Buffer
 	if err := goldmark.Convert(mdFile, &buf); err != nil {
-		return "", err
+		return "", 0, err
 	}
 
-	return template.HTML(buf.Bytes()), nil
+	words := len(strings.Fields(string(mdFile)))
+	readTime := (words + 199) / 200
+	if readTime < 1 {
+		readTime = 1
+	}
+
+	return template.HTML(buf.Bytes()), readTime, nil
 }

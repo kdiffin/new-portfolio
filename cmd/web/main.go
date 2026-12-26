@@ -86,8 +86,8 @@ func main() {
 			return template.HTML(html)
 		},
 		"stars": func(rating int) string {
-			if rating < 0 {
-				rating = 0
+			if rating <= 0 {
+				return ""
 			}
 			if rating > 5 {
 				rating = 5
