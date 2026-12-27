@@ -13,6 +13,7 @@ import (
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
 )
 
 func sortEntries(entries []*models.Entry) {
@@ -80,7 +81,10 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 	}
 }
 
-var mdParser = goldmark.New(goldmark.WithParserOptions(parser.WithAutoHeadingID()))
+var mdParser = goldmark.New(
+	goldmark.WithParserOptions(parser.WithAutoHeadingID()),
+	goldmark.WithRendererOptions(html.WithUnsafe()),
+)
 
 func mdFileToHtml(pathToMd string) (template.HTML, int, []models.TOCItem, error) {
 	mdFile, err := os.ReadFile(pathToMd)

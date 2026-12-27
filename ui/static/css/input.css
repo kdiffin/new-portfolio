@@ -90,7 +90,8 @@
     @apply my-4 max-w-full h-auto block mx-auto;
   }
 
-  .content-body .caption {
+  .content-body .caption,
+  .micro-body .caption {
     @apply text-center text-muted light:text-muted-light text-sm italic -mt-2;
   }
 
