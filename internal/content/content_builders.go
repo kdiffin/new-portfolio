@@ -27,6 +27,7 @@ func sortBooks(books []models.BookReview) {
 	})
 }
 
+// summary is for SEO purposes and not reflected in the wesbite.
 func newEntry(section, slug, title, summary string, publishedAt time.Time, tags []string) *models.Entry {
 	body, readTime, toc, err := mdFileToHtml(filepath.Join("./ui/mds/", section, slug+".md"))
 	if err != nil {

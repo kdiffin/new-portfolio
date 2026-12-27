@@ -1,18 +1,12 @@
-# new-portfolio
+# my personal website
 
-Macwright-style, full-section publishing site scaffold using:
+Pure go stdlib. I share stuff about myself here.
 
+[how templating works (inspired by lets go by A. Edwards)](./docs/how-templating-works.md)
 
+# Dev 
 
-- Go stdlib (`net/http`, `html/template`)
-- Tailwind CSS
-
-
-[ai generated code walkthrough](./CODE_WALKTHROUGH.md) \
-[how templating works (inspired by lets go by A. Edwards)](./how-templating-works.md)
-[comments workflow docs](./COMMENTS_WORKFLOW.md)
 ## Run
-
 0. Create Sqlite file:
    - `touch myapp.db`
 1. Install dependencies:
@@ -26,7 +20,7 @@ Macwright-style, full-section publishing site scaffold using:
 5. Open:
    - `http://localhost:4000`
 
-## Template architecture (Let’s Go style)
+## Go Template architecture (Let’s Go style)
 
 - `ui/html/base.tmpl` defines the shared page shell.
 - `ui/html/partials/*.tmpl` define reusable snippets (`nav`, `footer`, etc.).
@@ -36,4 +30,4 @@ Macwright-style, full-section publishing site scaffold using:
 ## Notes
 
 - Current content is placeholder data from an in-memory store.
-- Next implementation step is file-backed content loading for your original writing.
+- Next implementation step is file-backed content loading for your original writing. (`2026-12-27` Idk what i meant here lol. i think i meant i wanted hot reload here. That'd be pointless though as now it's reloaded via CI.)
