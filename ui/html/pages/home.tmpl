@@ -1,7 +1,9 @@
 {{define "title"}}Home{{end}}
 
 {{define "main"}}
-<section class="mb-8">
+<p>This website is heavily work in progress.</p>
+
+<section class="mb-8 mt-8">
   <h2 class="mb-2 text-base font-semibold leading-tight tracking-[.009em]"><a class="text-heading light:text-heading-light no-underline hover:underline" href="/writing">Writing →</a></h2>
   {{template "entry_list" (limit .Data.WritingEntries 9)}}
 </section>
@@ -15,5 +17,4 @@
   <h2 class="mb-2 text-base font-semibold leading-tight tracking-[.009em]"><a class="text-heading light:text-heading-light no-underline hover:underline" href="/books">Books and Papers →</a></h2>
   {{template "book_list" .Data.Books}}
 </section>
-
 {{end}}
