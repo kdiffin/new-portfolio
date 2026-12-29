@@ -44,3 +44,46 @@ Monitoring is the act of observing a system to check its health, status, or beha
 - All communication regarding the steps taken to resolve an incident should be done in an org wide chat which can be seen by other engineers.
 - The first step is always mitigation. Only after that do you resolve the root cause.
 - If an incident eats up too much of the SLO budget, a postmortem should be written. A postmortem outlines the root cause, is blameless, and explains how to prevent it in the future.
+
+## Chapter 32. Observability.
+
+Observability is hard. At the heart of everything lies the tradeoffs between precision and performance: both in terms of processing speed, and utilization (of disk, memory, and the CPU).
+
+- Observability is a superset of monitoring. Monitoring is mostly for viewing the health of a system, whereas observability may help an operator gain deeper insights unto the system.
+- Observability must have rich context, as you can never know upfront what information you will need when debugging: testing / validating hypotheses. 
+- Event logs and Traces are for debugging. These tools of observability help to understand the root cause, where metrics are more for health checks.
+- Metrics are for system health monitoring and are stored as time series. They suffer when there is high cardinality (as mentioned in the previous chapter)
+
+
+### Chapter 32.1. Logs.
+
+Structured logs (json) is preferrable over text, as it may be filtered for. This "feels" lower dimensionality than text to me, because, well, there are keys which you may filter or somehow optimize by, instead of searching raw text (raw text feels like you'd need some sort of vector / embedding funky stuff going on.
+
+- Logs are typically dumped to files on the disk, which are sent by an agent to a collector (AWS CW logs, ELK, VictoriaLogs), sync-ly.
+- Logs are useful for tracking rare bugs and things which are squashed when averaging in metrics.
+- Always use a performant asynchronous logger that does not block on disk write.
+- Storing and processing logs are pretty expensive. (something I never thought about before this year). -> because of high dimensionality
+- An event should describe "one unit of work", so for example one request made by a user end to end, this can be achieved in code by passing a context object of the log.
+- Always strip/censor personal data.
+- Keep costs low by adding logging levels (info, debug, error) and only emitting error to the collector in prod for example.
+
+### Chapter 32.2. Traces.
+
+A trace is a collection of events that happened within a (distributed) system within a time period. Traces help when trying to identify failures / behaviour from a request / transaction that spans multiple services.
+
+- Tracing is difficult because:
+    - It's hard to retrofit, every single log needs to carry a trace ID
+    - Services that are used for the same request need to carry over the trace ID and respect it.
+- Tracing can be used for identifying rare bugs or very specific issues that come from user tickets
+- Tracing can be used to see which requests hit which portion of a distributed system. This is useful for rate limiting for example as you can see how many of user requests / transactions pass through which portion of the system. 
+- This sort of "seeing which services are being hit" may also be useful for identifying bottlenecks, as slow requests may be hitting only a specific subset of services.
+
+
+### Off Topic: Circuit breakers
+
+The Circuit breaker design pattern stops failures from cascading by immediately failing requests that hit a recovering / faulty / unready node. This has some benefits over an exponential backoff / timeout based approach, mainly in that it can allow the faulty node to recover more easily. 
+
+![circuit breaker pic](/static/img/circuit-breaker.png)
+<p class="caption"><a href="https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern">https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern</a></p>
+
+###
