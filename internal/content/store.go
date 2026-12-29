@@ -222,7 +222,7 @@ func (s *Store) Sections() []models.SectionLink {
 	return []models.SectionLink{
 		{Label: "Writing", Href: "/writing"},
 		{Label: "Books", Href: "/books"},
-		{Label: "Projects", Href: "/projects"},
+		// {Label: "Projects", Href: "/projects"},
 		{Label: "Micro", Href: "/micro"},
 		{Label: "About", Href: "/about"},
 	}

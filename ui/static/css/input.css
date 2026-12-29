@@ -8,10 +8,6 @@
     text-decoration-skip-ink: auto;
   }
 
-  .content-body a {
-    @apply text-body no-underline hover:underline light:text-body-light;
-  }
-
   .content-body h1 {
     @apply text-[32px] font-semibold leading-tight tracking-[.004em] mb-2 mt-8 text-heading light:text-heading-light;
   }
