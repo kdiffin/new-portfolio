@@ -5,7 +5,6 @@
         <a class="text-link no-underline hover:text-heading hover:underline light:text-link-light light:hover:text-[#000] font-medium tracking-tight" href="/{{.Section}}/{{.Slug}}">{{.Title}}</a>
     </div>
     <time class="text-muted text-right whitespace-nowrap tabular-nums max-[720px]:text-left light:text-muted-light tracking-tight max-[720px]:pb-[20px]" datetime="{{fmtDate .PublishedAt}}">{{fmtDate .PublishedAt}}</time>
-    {{end}}
     {{else}}
     <p>more to come.</p>
     {{end}}
