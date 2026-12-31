@@ -1,5 +1,31 @@
 The rest of the chapters will be added as I progress further through this book, I started reading this book on and off from February 2026.
 
+## Scalability
+
+> _Treat servers like cattle, not pets_
+- Bill Baker
+
+## Chapter 14. Http Caching 
+
+- the `Cache-Control` header is sent to the client (a TTL) which lets the client know for how long they should cache the resource. That is also why ctrl shift R results in a new resource being requested. `etag` is a version of the resource.
+
+![http cache flow](/static/img/http-cache-flow.png)
+
+- You may check whether a resource has expired by sending the `If-None-Match: "v0.1"` header (the version is the version in the etag). a response with code 304 indicates that the resource has not been changed.
+
+![http cache flow](/static/img/http-cache-flow-if-none-match.png)
+
+- Try to keep static assets immutable, so that they can be cached aggressively, if they need be updated, change the URL.
+ 
+### Chapter 14.1 Reverse Proxy.
+
+![reverse proxy](/static/img/reverse-proxy.png)
+
+- Reverse proxies sit in front of the server and are transparent to clients.
+- They can be used to load balance, authenticate on behalf of the server, terminate TLS, compress sizes for the server, or rate limit. These all take away complexity from the server / service which should instead focus on business logic.
+
+
+
 ## Chapter 31. Monitoring.
 Monitoring is the act of observing a system to check its health, status, or behaviour.
 
@@ -86,4 +112,3 @@ The Circuit breaker design pattern stops failures from cascading by immediately 
 ![circuit breaker pic](/static/img/circuit-breaker.png)
 <p class="caption"><a href="https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern">https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern</a></p>
 
-###
