@@ -22,7 +22,7 @@ type Store struct {
 }
 
 func NewStore(queries *db.Queries) *Store {
-	uds := newBookReview("Understanding Distributed Systems", "understanding-distributed-systems", "Roberto Vitillo", "2026-12-26", 0)
+	uds := newBookReview("Understanding Distributed Systems", "understanding-distributed-systems", "Roberto Vitillo", "2026-12-26", 4)
 	uds.CoverImage = "/static/img/understanding-distributed-systems-cover.png"
 	uds.CoverCaption = "Understanding Distributed Systems (2nd Edition), Roberto Vitillo, March 2022"
 
@@ -37,7 +37,7 @@ func NewStore(queries *db.Queries) *Store {
 
 	seed := map[string][]*models.Entry{
 		"writing": {
-			newEntry("writing", "2-types-of-work", "Software work is split into 2 parts", "cant be bothered to write a summary for seo", time.Date(2026, time.March, 28, 0, 0, 0, 0, time.UTC), []string{"intro", "site"}),
+			// newEntry("writing", "2-types-of-work", "Software work is split into 2 parts", "cant be bothered to write a summary for seo", time.Date(2026, time.March, 28, 0, 0, 0, 0, time.UTC), []string{"intro", "site"}),
 		},
 
 		"projects": {

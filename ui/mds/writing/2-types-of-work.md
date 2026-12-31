@@ -1,3 +1,4 @@
+
 ## Two categories?
 Stuff we work on related to computer software is largely split into 2 categories:
 - Computational / Mathematical
