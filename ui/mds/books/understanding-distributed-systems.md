@@ -9,22 +9,51 @@ The rest of the chapters will be added as I progress further through this book, 
 
 - the `Cache-Control` header is sent to the client (a TTL) which lets the client know for how long they should cache the resource. That is also why ctrl shift R results in a new resource being requested. `etag` is a version of the resource.
 
-![http cache flow](/static/img/http-cache-flow.png)
+![Sequence diagram showing a client accessing a resource for the first time with a cache miss](/static/img/http-cache-flow.png)
+
+*Figure 14.1: A client accessing a resource for the first time (the Age header contains the time in seconds the object was in the cache).*
 
 - You may check whether a resource has expired by sending the `If-None-Match: "v0.1"` header (the version is the version in the etag). a response with code 304 indicates that the resource has not been changed.
 
-![http cache flow](/static/img/http-cache-flow-if-none-match.png)
+![Sequence diagram showing a client accessing a stale cached resource using If-None-Match](/static/img/http-cache-flow-if-none-match.png)
+
+*Figure 14.2: A client accessing a stale resource.*
 
 - Try to keep static assets immutable, so that they can be cached aggressively, if they need be updated, change the URL.
  
 ### Chapter 14.1 Reverse Proxy.
 
-![reverse proxy](/static/img/reverse-proxy.png)
+![Diagram showing a reverse proxy acting as an intermediary between client and server](/static/img/reverse-proxy.png)
+
+*Figure 14.3: A reverse proxy acts as an intermediary between the clients and the servers.*
 
 - Reverse proxies sit in front of the server and are transparent to clients.
 - They can be used to load balance, authenticate on behalf of the server, terminate TLS, compress sizes for the server, or rate limit. These all take away complexity from the server / service which should instead focus on business logic.
 
+## Chapter 15. Content delivery networks.
 
+globally distributed reverse proxies which cache static assets.
+
+### Chapter 15.1. Overlay Networks.
+
+- the main benefit of a CDN is not caching, but bringing resources closer to the user and eliminating hops from the faulty global network.
+- CDNs are sometimes placed at internet exchange points, where ISP's connect to eachother. This way hops are brief.
+- [global load balancing can be implemented via DNS](https://sre.google/sre-book/load-balancing-frontend/)
+
+> [!important] important davud!!
+> please read this article and provide a sub section on it. Yes I am referring to myself in third person.
+
+CDNs can be used to implement TCP session initiation overhead (with the server) by maintaining an open TCP session with an optimal window size.
+
+![CDN TCP optimization trick](/static/img/cdn-tcp.png)
+
+*Figure 15.1: A CDN reduces the round trip time of network calls for clients and the load for the origin server.*
+
+### Chapter 15.2. Caching 
+
+The more dispersed your CDN is (the more edge servers you have) the less cache hits you get, which increases load on the server, as edge nodes have to hit the origin server for the resource. A way to mitigate this is to partition the data within the CDN cluster to differnent servers, each responsible for a certain subsection of your CDN network. 
+
+`my own opinion`: This seems like the type of solution that is applicable only to highly highly distributed systems where RPS is through the roof. This also seems to be a good example and argument for partitioning. (which will be the next chapter covered by the book)
 
 ## Chapter 31. Monitoring.
 Monitoring is the act of observing a system to check its health, status, or behaviour.
@@ -109,6 +138,7 @@ A trace is a collection of events that happened within a (distributed) system wi
 
 The Circuit breaker design pattern stops failures from cascading by immediately failing requests that hit a recovering / faulty / unready node. This has some benefits over an exponential backoff / timeout based approach, mainly in that it can allow the faulty node to recover more easily. 
 
-![circuit breaker pic](/static/img/circuit-breaker.png)
-<p class="caption"><a href="https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern">https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern</a></p>
+![Circuit breaker closed and open state sequence diagrams](/static/img/circuit-breaker.png)
+
+*[https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern](https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern)*
 

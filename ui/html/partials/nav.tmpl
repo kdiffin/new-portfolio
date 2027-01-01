@@ -1,11 +1,11 @@
 {{define "nav"}}
-<aside class="min-[1025px]:absolute min-[1025px]:top-[46px] min-[1025px]:right-1/2 min-[1025px]:mr-[340px] min-[1025px]:tracking-[-.009em] min-[1025px]:w-[155px] max-[1024px]:mb-[30px]">
-  <a href="/" class="block mb-[5px] font-semibold text-base text-heading light:text-heading-light">Kdiffin's</a>
-  <nav class="text-base leading-[1.6] max-[1024px]:flex max-[1024px]:flex-wrap max-[1024px]:gap-[15px]">
+<aside class="site-nav">
+  <a href="/" class="site-title">Kdiffin's</a>
+  <nav>
     {{range .Sections}}
-      <a href="{{.Href}}" class="block text-nav light:text-nav-light hover:text-heading hover:no-underline light:hover:text-black {{if isActive $.Path .Href}}!text-heading !no-underline light:!text-black{{end}}">{{.Label}}</a>
+      <a href="{{.Href}}"{{if isActive $.Path .Href}} class="active"{{end}}>{{.Label}}</a>
     {{end}}
-    <a href="/static/Davud_Ibrahim_CV.pdf" download class="inline-flex items-center gap-1.5 text-nav light:text-nav-light hover:text-heading hover:no-underline light:hover:text-black"><svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>CV</a>
+    <a href="/static/Davud_Ibrahim_CV.pdf" download class="nav-cv"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>CV</a>
   </nav>
 </aside>
 {{end}}

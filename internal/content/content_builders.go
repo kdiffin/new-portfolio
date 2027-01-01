@@ -3,17 +3,26 @@ package content
 import (
 	"bytes"
 	"html/template"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
 	"new-portfolio/internal/models"
 
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 )
 
 func sortEntries(entries []*models.Entry) {
@@ -82,9 +91,165 @@ func newBookReview(title, slug, author, finishedAt string, rating int) models.Bo
 }
 
 var mdParser = goldmark.New(
-	goldmark.WithParserOptions(parser.WithAutoHeadingID()),
-	goldmark.WithRendererOptions(html.WithUnsafe()),
+	goldmark.WithParserOptions(
+		parser.WithAutoHeadingID(),
+		parser.WithASTTransformers(util.Prioritized(&figureTransformer{}, 100)),
+	),
+	goldmark.WithRendererOptions(
+		html.WithUnsafe(),
+		renderer.WithNodeRenderers(util.Prioritized(&figureHTMLRenderer{}, 100)),
+	),
 )
+
+var (
+	kindFigure     = ast.NewNodeKind("Figure")
+	kindFigcaption = ast.NewNodeKind("Figcaption")
+)
+
+type figureNode struct {
+	ast.BaseBlock
+}
+
+func (n *figureNode) Kind() ast.NodeKind { return kindFigure }
+
+func (n *figureNode) Dump(source []byte, level int) {
+	ast.DumpHelper(n, source, level, nil, nil)
+}
+
+type figcaptionNode struct {
+	ast.BaseBlock
+}
+
+func (n *figcaptionNode) Kind() ast.NodeKind { return kindFigcaption }
+
+func (n *figcaptionNode) Dump(source []byte, level int) {
+	ast.DumpHelper(n, source, level, nil, nil)
+}
+
+type figureHTMLRenderer struct{}
+
+func (r *figureHTMLRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
+	reg.Register(kindFigure, r.renderFigure)
+	reg.Register(kindFigcaption, r.renderFigcaption)
+}
+
+func (r *figureHTMLRenderer) renderFigure(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString("<figure>\n")
+	} else {
+		_, _ = w.WriteString("</figure>\n")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *figureHTMLRenderer) renderFigcaption(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString("<figcaption>")
+	} else {
+		_, _ = w.WriteString("</figcaption>\n")
+	}
+	return ast.WalkContinue, nil
+}
+
+// figureTransformer adds intrinsic width/height attributes to local /static/
+// images (preventing CLS) and wraps a standalone image paragraph followed by
+// a single-emphasis paragraph (*Caption with [links](...)*) into
+// <figure><img ...><figcaption>...</figcaption></figure>.
+type figureTransformer struct{}
+
+func (t *figureTransformer) Transform(doc *ast.Document, reader text.Reader, pc parser.Context) {
+	var imgParas []*ast.Paragraph
+
+	_ = ast.Walk(doc, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch v := n.(type) {
+		case *ast.Image:
+			setImageDimensions(v)
+		case *ast.Paragraph:
+			if v.ChildCount() == 1 {
+				if _, ok := v.FirstChild().(*ast.Image); ok {
+					imgParas = append(imgParas, v)
+				}
+			}
+		}
+		return ast.WalkContinue, nil
+	})
+
+	for _, p := range imgParas {
+		parent := p.Parent()
+		if parent == nil {
+			continue
+		}
+		capPara, em := nextCaptionParagraph(p)
+		if capPara == nil {
+			continue
+		}
+
+		img := p.FirstChild().(*ast.Image)
+		fig := &figureNode{}
+		caption := &figcaptionNode{}
+		for c := em.FirstChild(); c != nil; {
+			next := c.NextSibling()
+			caption.AppendChild(caption, c)
+			c = next
+		}
+		fig.AppendChild(fig, img)
+		fig.AppendChild(fig, caption)
+		parent.ReplaceChild(parent, p, fig)
+		parent.RemoveChild(parent, capPara)
+	}
+}
+
+func nextCaptionParagraph(p *ast.Paragraph) (*ast.Paragraph, *ast.Emphasis) {
+	next, ok := p.NextSibling().(*ast.Paragraph)
+	if !ok || next.ChildCount() != 1 {
+		return nil, nil
+	}
+	em, ok := next.FirstChild().(*ast.Emphasis)
+	if !ok || em.Level != 1 {
+		return nil, nil
+	}
+	return next, em
+}
+
+func setImageDimensions(img *ast.Image) {
+	if _, ok := img.AttributeString("width"); ok {
+		return
+	}
+	if _, ok := img.AttributeString("height"); ok {
+		return
+	}
+
+	src := string(img.Destination)
+	if !strings.HasPrefix(src, "/static/") {
+		return
+	}
+
+	baseDir, err := filepath.Abs("./ui/static")
+	if err != nil {
+		return
+	}
+	fullPath := filepath.Clean(filepath.Join(baseDir, filepath.FromSlash(strings.TrimPrefix(src, "/static/"))))
+	if fullPath != baseDir && !strings.HasPrefix(fullPath, baseDir+string(filepath.Separator)) {
+		return
+	}
+
+	f, err := os.Open(fullPath)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil || cfg.Width <= 0 || cfg.Height <= 0 {
+		return
+	}
+
+	img.SetAttributeString("width", []byte(strconv.Itoa(cfg.Width)))
+	img.SetAttributeString("height", []byte(strconv.Itoa(cfg.Height)))
+}
 
 func mdFileToHtml(pathToMd string) (template.HTML, int, []models.TOCItem, error) {
 	mdFile, err := os.ReadFile(pathToMd)

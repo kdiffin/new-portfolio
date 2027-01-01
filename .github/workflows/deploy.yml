@@ -14,15 +14,17 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - name: Build static binary
+        run: CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o portfolio ./cmd/web
 
-      - name: Build CSS and static binary
+      - name: Minify CSS and JS
         run: |
-          npm ci
-          npm run css:build
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o portfolio ./cmd/web
+          go install github.com/tdewolff/minify/v2/cmd/minify@v2.24.12
+          MINIFY="$(go env GOPATH)/bin/minify"
+          "$MINIFY" -o ui/static/css/style.min.css ui/static/css/style.css
+          mv ui/static/css/style.min.css ui/static/css/style.css
+          "$MINIFY" -o ui/static/js/reactions.min.js ui/static/js/reactions.js
+          mv ui/static/js/reactions.min.js ui/static/js/reactions.js
 
       - name: Configure SSH
         run: |

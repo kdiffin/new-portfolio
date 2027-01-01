@@ -9,15 +9,11 @@ Pure go stdlib. I share stuff about myself here.
 ## Run
 0. Create Sqlite file:
    - `touch myapp.db`
-1. Install dependencies:
-   - `npm install`
-2. Build CSS:
-   - `npm run css:build`
-3. Run make sure db code is up to date:
-   - `sqlc generate`:
-4. Start server:
+1. Make sure db code is up to date:
+   - `sqlc generate`
+2. Start server:
    - `go run ./cmd/web`
-5. Open:
+3. Open:
    - `http://localhost:4000`
 
 ## Go Template architecture (Let’s Go style)

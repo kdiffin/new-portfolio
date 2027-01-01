@@ -2,17 +2,17 @@
 
 {{define "main"}}
 <article>
-    <div class="flex items-center justify-between gap-3 mb-[5px]">
-        <div class="text-muted tabular-nums light:text-muted-light">
+    <div class="post-meta">
+        <div class="muted tabular">
             <time datetime="{{.Data.Entry.PublishedAt.Format "2006-01-02"}}">{{.Data.Entry.PublishedAt.Format "2006-01-02"}}</time> · {{.Data.Entry.ReadTime}} min read
         </div>
         {{template "page_stats" .}}
     </div>
-    <h1 class="text-[32px] font-semibold leading-tight tracking-[.004em] mb-2 text-heading light:text-heading-light">{{.Data.Entry.Title}}</h1>
+    <h1 class="page-title">{{.Data.Entry.Title}}</h1>
     
     {{template "toc" .}}
 
-    <div class="mt-4 text-base leading-[1.6] text-body light:text-body-light content-body">
+    <div class="content-body">
         {{.Data.Entry.BodyHTML}}
     </div>
 
